@@ -173,7 +173,8 @@
 
 <script>
     // --- COUNTDOWN SCRIPT ---
-    const targetDate = new Date("2026-12-26T08:00:00-07:00").getTime();
+    // Midnight MST on Dec 26, 2026 (07:00:00 UTC)
+    const targetDate = new Date("2026-12-26T00:00:00-07:00").getTime();
 
     function updateCountdown() {
         const now = new Date().getTime();
