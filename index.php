@@ -174,6 +174,7 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
             <h1>America's Country Classics</h1>
             <h2>You grew up here... Remember Classic Country Hits from the 90s and 2000s!</h2>
 
+            <!-- 
             <div id="now-playing-widget" class="radio-widget">
               <div class="current-track">
                 <h3>What you'll be hearing soon....</h3>
@@ -185,8 +186,7 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
                     alt="Album artwork"
                     width="96"
                     height="96"
-                    crossorigin="anonymous"
-                  >
+                    crossorigin="anonymous">
                   <div class="np-text">
                     <p id="np-artist" class="artist"><?php echo htmlspecialchars($initial_current_artist); ?></p>
                     <p id="np-title" class="title"><?php echo htmlspecialchars($initial_current_title); ?></p>
@@ -208,7 +208,7 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
                 View More Song History &rarr;
               </button>
             </div>
-
+            -->
             <!-- Countdown Timer Container -->
             <div class="countdown-container">
                 <p class="countdown-label">
