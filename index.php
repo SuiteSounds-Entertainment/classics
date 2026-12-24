@@ -1,0 +1,598 @@
+<?php
+// Pre-fetch stream data & iTunes artwork on server-load for instant rendering & caching
+// Adjust $trr_history_file to the actual path of the TRR stream's song_history.json on the droplet.
+$trr_history_file = __DIR__ . '/../totallyradradio/song_history.json';
+$cache_file       = __DIR__ . '/artwork_cache.json';
+
+$fallback_artwork        = 'images/acclogo-tr.png';
+$initial_current_artist  = "America's Country Classics";
+$initial_current_title   = "Live Broadcast";
+$initial_artwork         = $fallback_artwork;
+$initial_history         = [
+    "Garth Brooks - Friends in Low Places",
+    "Shania Twain - Any Man of Mine",
+    "Alan Jackson - Chattahoochee"
+];
+
+function parseAccTrack($trackString, $fallbackArtist = "America's Country Classics") {
+    $trackString = trim((string)$trackString);
+    if ($trackString === '') {
+        return [$fallbackArtist, 'Live Broadcast'];
+    }
+    $parts = preg_split('/\s[-—]\s/u', $trackString, 2);
+    if (count($parts) === 2) {
+        return [trim($parts[0]), trim($parts[1])];
+    }
+    return [$fallbackArtist, $trackString];
+}
+
+function getAccITunesArtwork($artist, $title, $fallbackArtwork) {
+    if (empty($artist) || $artist === "America's Country Classics" || $artist === "Live Broadcast") {
+        return $fallbackArtwork;
+    }
+
+    $cleanArtist = trim(preg_replace('/\s+(feat\.?|ft\.?|featuring)\s.*$/i', '', preg_replace('/\(.*?\)|\[.*?\]/', '', $artist)));
+    $cleanTitle  = trim(preg_replace('/\s+(feat\.?|ft\.?|featuring)\s.*$/i', '', preg_replace('/\(.*?\)|\[.*?\]/', '', $title)));
+
+    $query = urlencode($cleanArtist . ' ' . $cleanTitle);
+    $url   = "https://itunes.apple.com/search?term={$query}&media=music&entity=song&limit=10";
+
+    $opts = [
+        'http' => [
+            'method'  => 'GET',
+            'header'  => "User-Agent: Mozilla/5.0\r\n",
+            'timeout' => 1.5
+        ]
+    ];
+    $context = stream_context_create($opts);
+    $json    = @file_get_contents($url, false, $context);
+    if (!$json) {
+        return $fallbackArtwork;
+    }
+
+    $data = json_decode($json, true);
+    if (empty($data['results']) || !is_array($data['results'])) {
+        return $fallbackArtwork;
+    }
+
+    $norm = function ($str) {
+        return preg_replace('/[^a-z0-9]/', '', str_replace('&', 'and', strtolower((string)$str)));
+    };
+    $a = $norm($cleanArtist);
+    $t = $norm($cleanTitle);
+
+    foreach ($data['results'] as $result) {
+        $ra = $norm($result['artistName'] ?? '');
+        $rt = $norm($result['trackName'] ?? '');
+        $artistMatch = ($ra !== '' && $a !== '' && (strpos($ra, $a) !== false || strpos($a, $ra) !== false));
+        $titleMatch  = ($rt !== '' && $t !== '' && (strpos($rt, $t) !== false || strpos($t, $rt) !== false));
+        if ($artistMatch && $titleMatch && !empty($result['artworkUrl100'])) {
+            return str_replace('100x100bb', '300x300bb', $result['artworkUrl100']);
+        }
+    }
+
+    return $fallbackArtwork;
+}
+
+$initial_current_full = $initial_current_artist . ' - ' . $initial_current_title;
+
+if (is_readable($trr_history_file)) {
+    $saved_data = json_decode(file_get_contents($trr_history_file), true);
+    if (!empty($saved_data) && is_array($saved_data)) {
+        $display_saved = array_values(array_filter(array_map(function ($item) {
+            $line = is_array($item) ? ($item['title'] ?? '') : (string)$item;
+            return trim($line);
+        }, $saved_data)));
+
+        if (!empty($display_saved)) {
+            $top_full = array_shift($display_saved);
+            $initial_current_full = $top_full;
+            list($initial_current_artist, $initial_current_title) = parseAccTrack($top_full);
+
+            if (!empty($display_saved)) {
+                $initial_history = array_slice($display_saved, 0, 3);
+            }
+        }
+    }
+}
+
+$cachedArt = [];
+if (is_readable($cache_file)) {
+    $decodedCache = json_decode(file_get_contents($cache_file), true);
+    if (is_array($decodedCache)) {
+        $cachedArt = $decodedCache;
+    }
+}
+
+if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full && !empty($cachedArt['url'])) {
+    $initial_artwork = $cachedArt['url'];
+} else {
+    $initial_artwork = getAccITunesArtwork($initial_current_artist, $initial_current_title, $fallback_artwork);
+    @file_put_contents(
+        $cache_file,
+        json_encode(['track' => $initial_current_full, 'url' => $initial_artwork], JSON_UNESCAPED_SLASHES),
+        LOCK_EX
+    );
+}
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>America's Country Classics | You grew up here...</title>
+    <meta name="description" content="Listen to America's Country Classics. You grew up here... Remember classic country hits from the 90s and 2000s!">
+    <link rel="canonical" href="https://americascountryclassics.com/">
+
+    <link rel="icon" type="image/png" href="images/favicon-96x96.png" sizes="96x96">
+    <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+    <link rel="shortcut icon" href="images/favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-title" content="ACClassics">
+    <link rel="manifest" href="site.webmanifest">
+
+    <!-- Open Graph / Social Media -->
+    <meta property="og:type" content="music.radio_station">
+    <meta property="og:title" content="America's Country Classics">
+    <meta property="og:description" content="You grew up here... Remember classic country hits from the 90s and 2000s!">
+    <meta property="og:url" content="https://americascountryclassics.com">
+    <meta property="og:image" content="https://americascountryclassics.com/images/acc-profile-logo.png">
+
+    <!-- Preconnect to external artwork CDNs -->
+    <link rel="preconnect" href="https://itunes.apple.com">
+    <link rel="preconnect" href="https://is1-ssl.mzstatic.com" crossorigin>
+
+    <!-- Schema.org Radio Station Metadata -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "RadioStation",
+      "name": "America's Country Classics",
+      "slogan": "You grew up here... Remember classic country hits from the 90s and 2000s!",
+      "url": "https://americascountryclassics.com",
+      "logo": "https://americascountryclassics.com/images/acc-profile-logo.png",
+      "sameAs": [
+        "https://www.facebook.com/AmericasCountryClassics",
+        "https://www.instagram.com/AmericasCountryClassics/"
+      ]
+    }
+    </script>
+    <link rel="stylesheet" href="css/main.css?v=1.0">
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <a href="https://americascountryclassics.com">
+                <img src="images/acclogo-tr.png" alt="America's Country Classics Logo" class="site-logo">
+            </a>
+        </div>
+    </header>
+
+    <main>
+        <section class="player-card">
+            <h1>America's Country Classics</h1>
+            <h2>You grew up here... Remember Classic Country Hits from the 90s and 2000s!</h2>
+
+            <div id="now-playing-widget" class="radio-widget">
+              <div class="current-track">
+                <h3>What you'll be hearing soon....</h3>
+                <div class="np-row">
+                  <img
+                    id="np-art"
+                    class="np-art<?php echo $initial_artwork === $fallback_artwork ? ' is-placeholder' : ''; ?>"
+                    src="<?php echo htmlspecialchars($initial_artwork); ?>"
+                    alt="Album artwork"
+                    width="96"
+                    height="96"
+                    crossorigin="anonymous"
+                  >
+                  <div class="np-text">
+                    <p id="np-artist" class="artist"><?php echo htmlspecialchars($initial_current_artist); ?></p>
+                    <p id="np-title" class="title"><?php echo htmlspecialchars($initial_current_title); ?></p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="recent-tracks">
+                <h4>Recently played</h4>
+                <ul id="np-history">
+                  <?php foreach ($initial_history as $hist_item): ?>
+                    <?php list($h_artist, $h_title) = parseAccTrack($hist_item); ?>
+                    <li><strong><?php echo htmlspecialchars($h_artist); ?></strong> - <?php echo htmlspecialchars($h_title); ?></li>
+                  <?php endforeach; ?>
+                </ul>
+              </div>
+
+              <button type="button" onclick="openHistoryModal()" class="history-btn">
+                View More Song History &rarr;
+              </button>
+            </div>
+
+            <!-- Countdown Timer Container -->
+            <div class="countdown-container">
+                <p class="countdown-label">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px; margin-right: 6px;">
+                        <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/>
+                        <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.4"/>
+                        <circle cx="12" cy="12" r="2"/>
+                        <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.4"/>
+                        <path d="M19.1 4.9C23 8.8 23 15.2 19.1 19.1"/>
+                    </svg>
+                    Launching In:
+                </p>
+                <div id="countdown-timer" class="countdown-timer">
+                    <div class="time-box"><span id="days">00</span><span class="time-label">Days</span></div>
+                    <div class="time-box"><span id="hours">00</span><span class="time-label">Hours</span></div>
+                    <div class="time-box"><span id="minutes">00</span><span class="time-label">Mins</span></div>
+                    <div class="time-box"><span id="seconds">00</span><span class="time-label">Secs</span></div>
+                </div>
+            </div>
+
+            <section class="acc-story-card" aria-labelledby="acc-story-heading">
+              <h2 id="acc-story-heading">About America’s Country Classics</h2>
+
+              <p>
+                <strong>America’s Country Classics</strong> was built out of a genuine love for the era when country music was full of unforgettable storytelling, big radio hooks, and songs you still know word-for-word decades later. Growing up on 1990s and 2000s country radio, those records weren’t just background noise—they were the soundtrack to road trips, Friday nights, and everyday life.
+              </p>
+
+              <h3>How the Station Sounds</h3>
+              <p>
+                We focus on the big hits from the <strong>90's and 2000's</strong> era of country music. We will also sprinkle in a few <em>Unforgettable</em> songs from huge influential artists like <strong>Merle Haggard, Charley Pride, Hank Williams Jr., George Jones</strong>, and many, many more!
+              </p>
+              <p>
+                Expect artists like Garth Brooks, George Strait, Shania Twain, Alan Jackson, Brooks &amp; Dunn, Reba McEntire, Tim McGraw, Faith Hill, Vince Gill, Jo Dee Messina, Toby Keith, and Travis Tritt—curated with a real radio programmer’s ear for pacing, variety, and smooth transitions rather than a repetitive, burned-out 40-song loop.
+              </p>
+
+              <h3>Built for True Country Fans</h3>
+              <p>
+                Every track is carefully curated and mastered for clean, punchy broadcast sound so it feels great whether you’re listening at work, in the garage, or on a long drive. Whether you’re discovering the sister station to <a href="https://americascountry.us">America’s Country</a> or tuning in specifically for the ’90s and ’00s hits you miss hearing on terrestrial radio, welcome—we’re glad you’re here.
+              </p>
+            </section>
+
+            <!-- Social Media Links -->
+            <div class="social-links">
+                <a href="https://www.facebook.com/AmericasCountryClassics/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                    </svg>
+                    <span>AmericasCountryClassics</span>
+                </a>
+                <a href="https://www.instagram.com/AmericasCountryClassics/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                    </svg>
+                    <span>@AmericasCountryClassics</span>
+                </a>
+                <a href="mailto:help@americascountryclassics.com" aria-label="Email Us">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="20" height="16" x="2" y="4" rx="2"/>
+                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                    </svg>
+                    <span>help@americascountryclassics.com</span>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>
+            <a href="/">Home</a> &bull;
+            <a href="/about.html#about">About</a> &bull;
+            <a href="/about.html#contact">Contact</a> &bull;
+            <a href="/about.html#privacy">Privacy Policy</a>
+        </p>
+        <p style="margin-top: 8px;">&copy; 2026 SuiteSounds Entertainment, LLC. All Rights Reserved.</p>
+    </footer>
+
+    <!-- Full History Modal Overlay -->
+    <div id="history-modal" class="modal-overlay">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3>12 Hour Song History</h3>
+                <button type="button" onclick="closeHistoryModal()" class="modal-close">&times;</button>
+            </div>
+            <div id="modal-history-list" class="modal-body">
+                <p style="color: var(--text-muted); text-align: center;">Loading history...</p>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // --- COUNTDOWN SCRIPT ---
+    // Midnight MST on Dec 26, 2026 (07:00:00 UTC)
+    const targetDate = new Date("2026-12-26T00:00:00-07:00").getTime();
+
+    function updateCountdown() {
+        const now = new Date().getTime();
+        const difference = targetDate - now;
+
+        if (difference <= 0) {
+            document.getElementById("countdown-timer").innerHTML = "<p style='color: var(--accent-gold); font-family: \"Bree Serif\", serif; font-size: 1.2rem;'>We are live!</p>";
+            clearInterval(timerInterval);
+            return;
+        }
+
+        const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+        document.getElementById("days").innerText = String(days).padStart(2, '0');
+        document.getElementById("hours").innerText = String(hours).padStart(2, '0');
+        document.getElementById("minutes").innerText = String(minutes).padStart(2, '0');
+        document.getElementById("seconds").innerText = String(seconds).padStart(2, '0');
+    }
+
+    updateCountdown();
+    const timerInterval = setInterval(updateCountdown, 1000);
+
+    // --- ALBUM ARTWORK (iTunes Search API) ---
+    const PLACEHOLDER_ART = 'images/acclogo-tr.png';
+    const FALLBACK_ARTIST = "America's Country Classics";
+    const artCache = new Map();
+    let currentArtKey = <?php echo json_encode($initial_current_artist . '|' . $initial_current_title); ?>;
+
+    function cleanForSearch(str) {
+        return str
+            .replace(/\(.*?\)|\[.*?\]/g, '')
+            .replace(/\s+(feat\.?|ft\.?|featuring)\s.*$/i, '')
+            .trim();
+    }
+
+    function norm(str) {
+        return str.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');
+    }
+
+    async function fetchArtworkUrl(artist, title) {
+        const key = (artist + '|' + title).toLowerCase();
+        if (artCache.has(key)) return artCache.get(key);
+
+        try {
+            const cleanArtist = cleanForSearch(artist);
+            const cleanTitle = cleanForSearch(title);
+            const term = encodeURIComponent(cleanArtist + ' ' + cleanTitle);
+            const res = await fetch(
+                'https://itunes.apple.com/search?term=' + term + '&media=music&entity=song&limit=10'
+            );
+            if (!res.ok) return null;
+
+            const data = await res.json();
+            const a = norm(cleanArtist);
+            const t = norm(cleanTitle);
+
+            const match = (data.results || []).find(r => {
+                const ra = norm(r.artistName || '');
+                const rt = norm(r.trackName || '');
+                return (ra.includes(a) || a.includes(ra)) && (rt.includes(t) || t.includes(rt));
+            });
+
+            const url = match && match.artworkUrl100
+                ? match.artworkUrl100.replace('100x100bb', '300x300bb')
+                : null;
+
+            artCache.set(key, url);
+            return url;
+        } catch (err) {
+            console.error('Artwork lookup failed:', err);
+            return null;
+        }
+    }
+
+    function setArtwork(url) {
+        const img = document.getElementById('np-art');
+        img.classList.remove('is-loading');
+        if (url) {
+            img.onerror = () => {
+                img.onerror = null;
+                img.src = PLACEHOLDER_ART;
+                img.classList.add('is-placeholder');
+            };
+            img.src = url;
+            img.classList.remove('is-placeholder');
+        } else {
+            img.onerror = null;
+            img.src = PLACEHOLDER_ART;
+            img.classList.add('is-placeholder');
+        }
+    }
+
+    async function updateNowPlayingArt(artist, title, force = false) {
+        const key = artist + '|' + title;
+        if (!force && key === currentArtKey) return;
+        currentArtKey = key;
+
+        if (!artist || artist === FALLBACK_ARTIST || artist === 'Live Broadcast') {
+            setArtwork(null);
+            return;
+        }
+
+        document.getElementById('np-art').classList.add('is-loading');
+        const url = await fetchArtworkUrl(artist, title);
+
+        if (currentArtKey !== key) return;
+        setArtwork(url);
+    }
+
+    // --- AUTO-FIT SONG TITLE ON ONE LINE ---
+    const TITLE_MIN_PX = 12;
+
+    function fitTitle() {
+        const el = document.getElementById('np-title');
+        if (!el) return;
+
+        el.style.fontSize = '';
+        let size = parseFloat(getComputedStyle(el).fontSize);
+
+        while (el.scrollWidth > el.clientWidth && size > TITLE_MIN_PX) {
+            size -= 0.5;
+            el.style.fontSize = size + 'px';
+        }
+    }
+
+    window.addEventListener('resize', fitTitle);
+    window.addEventListener('load', fitTitle);
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(fitTitle);
+    }
+
+    function parseTrack(full) {
+        for (const sep of [' - ', ' — ']) {
+            if (full.includes(sep)) {
+                const parts = full.split(sep);
+                return { artist: parts[0].trim(), title: parts.slice(1).join(sep).trim() };
+            }
+        }
+        return { artist: null, title: full };
+    }
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    // --- SONG HISTORY & NOW PLAYING SCRIPT ---
+    async function fetchNowPlaying() {
+        try {
+            const response = await fetch('nowplaying.php?t=' + Date.now());
+            if (!response.ok) return;
+
+            const data = await response.json();
+            const fullHistory = Array.isArray(data.history) ? data.history : [];
+            if (fullHistory.length === 0 && !data.current) return;
+
+            let artist = FALLBACK_ARTIST;
+            let title = 'Live Broadcast';
+
+            if (data.current && (data.current.artist || data.current.title)) {
+                artist = data.current.artist || FALLBACK_ARTIST;
+                title = data.current.title || data.current.full || 'Live Broadcast';
+            } else if (fullHistory.length > 0) {
+                const parsed = parseTrack(String(fullHistory[0]));
+                artist = parsed.artist || FALLBACK_ARTIST;
+                title = parsed.title;
+            }
+
+            document.getElementById('np-artist').textContent = artist;
+            document.getElementById('np-title').textContent = title;
+            fitTitle();
+            updateNowPlayingArt(artist, title);
+
+            const historyList = document.getElementById('np-history');
+            historyList.innerHTML = '';
+
+            let recent = [...fullHistory];
+            const currentFull = data.current && data.current.full ? data.current.full : `${artist} - ${title}`;
+            if (recent.length > 0 && recent[0] === currentFull) {
+                recent.shift();
+            }
+            recent = recent.slice(0, 3);
+
+            if (recent.length === 0) {
+                const li = document.createElement('li');
+                li.textContent = "Accumulating history...";
+                historyList.appendChild(li);
+                return;
+            }
+
+            recent.forEach(item => {
+                const li = document.createElement('li');
+                const parsed = parseTrack(String(item));
+                if (parsed.artist) {
+                    const strong = document.createElement('strong');
+                    strong.textContent = parsed.artist;
+                    li.appendChild(strong);
+                    li.appendChild(document.createTextNode(' - ' + parsed.title));
+                } else {
+                    li.textContent = String(item);
+                }
+                historyList.appendChild(li);
+            });
+        } catch (error) {
+            console.error('Error fetching nowplaying.php:', error);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        fitTitle();
+        fetchNowPlaying();
+        setInterval(fetchNowPlaying, 20000);
+    });
+
+    // --- MODAL POPUP FUNCTIONS ---
+    async function openHistoryModal() {
+        const modal = document.getElementById('history-modal');
+        const container = document.getElementById('modal-history-list');
+        modal.style.display = 'flex';
+        container.innerHTML = '<p style="color: var(--text-muted); text-align: center;">Loading history...</p>';
+
+        try {
+            const response = await fetch('nowplaying.php?t=' + Date.now());
+            if (!response.ok) return;
+
+            const data = await response.json();
+            const history = Array.isArray(data.history) ? data.history : [];
+            container.innerHTML = '';
+
+            if (history.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-muted); text-align: center;">No history available yet.</p>';
+                return;
+            }
+
+            const ul = document.createElement('ul');
+            ul.style.cssText = 'list-style: none; padding: 0; margin: 0;';
+
+            history.forEach((track, index) => {
+                const parsed = parseTrack(String(track));
+                const artist = parsed.artist || FALLBACK_ARTIST;
+                const title = parsed.title;
+
+                const li = document.createElement('li');
+                li.style.cssText = 'padding: 10px 0; border-bottom: 1px solid var(--border-color); display: flex; flex-direction: column;';
+
+                const badge = index === 0
+                    ? '<span style="font-size: 0.7rem; background: var(--accent-amber); color: #fff; width: fit-content; padding: 1px 6px; border-radius: 4px; font-weight: bold; margin-bottom: 4px;">NOW PLAYING</span>'
+                    : '';
+
+                li.innerHTML = `${badge}<span style="font-weight: bold; color: var(--text-light);">${escapeHtml(artist)}</span><span style="color: var(--text-muted); font-size: 0.85rem;">${escapeHtml(title)}</span>`;
+                ul.appendChild(li);
+            });
+
+            container.appendChild(ul);
+        } catch (err) {
+            console.error('Failed to load modal history:', err);
+        }
+    }
+
+    function closeHistoryModal() {
+        document.getElementById('history-modal').style.display = 'none';
+    }
+
+    window.onclick = function(event) {
+        const modal = document.getElementById('history-modal');
+        if (event.target === modal) {
+            modal.style.display = 'none';
+        }
+    }
+
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            const modal = document.getElementById('history-modal');
+            if (modal && modal.style.display === 'flex') {
+                modal.style.display = 'none';
+            }
+        }
+    });
+</script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-W9CS9986"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</body>
+</html>
