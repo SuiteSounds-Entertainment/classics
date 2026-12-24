@@ -246,7 +246,9 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
 
               <h3>Built for True Country Fans</h3>
               <p>
-                Every track is carefully curated and mastered for clean, punchy broadcast sound so it feels great whether you’re listening at work, in the garage, or on a long drive. Whether you’re discovering the sister station to <a href="https://americascountry.us">America’s Country</a> or tuning in specifically for the ’90s and ’00s hits you miss hearing on terrestrial radio, welcome—we’re glad you’re here.
+                Every track is carefully curated and mastered for clean, punchy broadcast sound so it feels great whether you’re listening at work, in the garage, or on a long drive.</p>
+                <p>Be sure to check out our sister station, <a href="https://americascountry.us">America’s Country</a>, for Three Decades of Country!</p>
+                <p>Welcome! We're so glad you're here!
               </p>
             </section>
 
