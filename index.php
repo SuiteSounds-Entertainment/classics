@@ -164,7 +164,7 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
     <header>
         <div class="header-container">
             <a href="https://americascountryclassics.com">
-                <img src="images/ACC_Full_Header.png" alt="America's Country Classics Logo" class="site-logo">
+                <img src="images/ACC_Full_Header.webp" alt="America's Country Classics Logo" class="site-logo">
             </a>
         </div>
     </header>
