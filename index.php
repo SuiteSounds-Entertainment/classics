@@ -192,10 +192,14 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
                   </div>
                 </div>
               </div>
-
+                    <!-- Integrated HTML5 Audio Player 
+                <audio class="acc-audio-player" controls preload="none">
+                <source src="https://ais-sa2.cdnstream1.com/1977_128.aac" type="audio/aac">
+                Your browser does not support the audio element.
+                </audio> -->
               <div class="recent-tracks">
                 <h4>Recently played</h4>
-                <ul id="np-history">
+                <ul id="np-history"> 
                   <?php foreach ($initial_history as $hist_item): ?>
                     <?php list($h_artist, $h_title) = parseAccTrack($hist_item); ?>
                     <li><strong><?php echo htmlspecialchars($h_artist); ?></strong> - <?php echo htmlspecialchars($h_title); ?></li>
