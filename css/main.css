@@ -205,6 +205,12 @@ h2 {
     opacity: 0.4;
 }
 
+.acc-audio-player {
+    width: 100%;
+    margin: 15px 0;
+    display: block;
+}
+
 .recent-tracks h4 {
     font-family: 'Bree Serif', serif;
     font-size: 0.85em;
