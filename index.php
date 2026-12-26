@@ -172,12 +172,12 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
     <main>
         <section class="player-card">
             <h1>America's Country Classics</h1>
-            <h2>You grew up here... Remember Classic Country Hits from the 90s and 2000s!</h2>
+            <h2>You grew up here... Remember classic country hits from the 90s and 2000s!</h2>
 
             <!-- 
             <div id="now-playing-widget" class="radio-widget">
               <div class="current-track">
-                <h3>What you'll be hearing soon....</h3>
+                <h3>Now Playing</h3>
                 <div class="np-row">
                   <img
                     id="np-art"
@@ -238,7 +238,7 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
 
               <h3>How the Station Sounds</h3>
               <p>
-                We focus on the big hits from the <strong>90's and 2000's</strong> era of country music. We will also sprinkle in a few <em>Unforgettable</em> songs from huge influential artists like <strong>Merle Haggard, Charley Pride, Hank Williams Jr., George Jones</strong>, and many, many more!
+                We focus on the big hits from the <strong>90s and 2000s</strong> era of country music. We will also sprinkle in a few <em>Unforgettable</em> songs from huge influential artists like <strong>Merle Haggard, Charley Pride, Hank Williams Jr., George Jones</strong>, and many, many more!
               </p>
               <p>
                 Expect artists like Garth Brooks, George Strait, Shania Twain, Alan Jackson, Brooks &amp; Dunn, Reba McEntire, Tim McGraw, Faith Hill, Vince Gill, Jo Dee Messina, Toby Keith, and Travis Tritt—curated with a real radio programmer’s ear for pacing, variety, and smooth transitions rather than a repetitive, burned-out 40-song loop.
@@ -284,7 +284,22 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
             <a href="/about.html#contact">Contact</a> &bull;
             <a href="/about.html#privacy">Privacy Policy</a>
         </p>
-        <p style="margin-top: 8px;">&copy; 2026 SuiteSounds Entertainment, LLC. All Rights Reserved.</p>
+        <p class="copyright">
+  Copyright &copy; <span id="copyright-years">2026</span> SuiteSounds Entertainment, LLC. All Rights Reserved.
+</p>
+
+<script>
+  (function () {
+    const startYear = 2026;
+    const currentYear = new Date().getFullYear();
+    const el = document.getElementById("copyright-years");
+    if (!el) return;
+
+    el.textContent = currentYear > startYear
+      ? `${startYear} - ${currentYear}`
+      : `${startYear}`;
+  })();
+</script>
     </footer>
 
     <!-- Full History Modal Overlay -->
