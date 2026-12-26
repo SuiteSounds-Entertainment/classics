@@ -1,0 +1,12 @@
+name: Scheduled deploy
+on:
+  schedule:
+    - cron: '55 6 * * *'   # 23:55 MST = 06:55 UTC
+  workflow_dispatch:   # lets you trigger it manually too
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # paste the same deploy steps your push workflow uses here
