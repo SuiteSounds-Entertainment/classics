@@ -157,7 +157,7 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
       ]
     }
     </script>
-    <link rel="stylesheet" href="css/main.css?v=3.0">
+    <link rel="stylesheet" href="css/main.css?v=3.5">
 </head>
 <body>
 
@@ -270,6 +270,25 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
             <span>NetChoice Radio</span>
         </a>
     </div>
+        <hr class="listen-divider">
+    <p class="listen-section-label">Direct Audio Streams</p>
+
+    <div class="direct-streams-grid">
+        <a href="https://ais-sa2.cdnstream1.com/1977_128.aac" target="_blank" rel="noopener noreferrer" class="stream-btn stream-btn--primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4"/>
+            </svg>
+            <span>PLAY 128 kb/s AAC (desktop)</span>
+        </a>
+
+        <a href="https://ais-sa2.cdnstream1.com/1977_64.aac" target="_blank" rel="noopener noreferrer" class="stream-btn stream-btn--secondary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4"/>
+            </svg>
+            <span>PLAY 64 kb/s HE-AAC (mobile)</span>
+        </a>
+    </div>
+    <p class="listen-note">Direct stream links for VLC, Winamp, iTunes, and mobile media players.</p>
 </section>
 
             <section class="acc-story-card" aria-labelledby="acc-story-heading">
