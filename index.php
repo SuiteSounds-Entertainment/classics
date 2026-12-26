@@ -1,7 +1,7 @@
 <?php
 // Pre-fetch stream data & iTunes artwork on server-load for instant rendering & caching
 // Adjust $trr_history_file to the actual path of the TRR stream's song_history.json on the droplet.
-$trr_history_file = __DIR__ . '/../totallyradradio/song_history.json';
+$trr_history_file = __DIR__ . '/../song_history.json';
 $cache_file       = __DIR__ . '/artwork_cache.json';
 
 $fallback_artwork        = 'images/acclogo-tr.png';
@@ -211,28 +211,7 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
                 View More Song History &rarr;
               </button>
             </div>
-    
-            <!-- Countdown Timer Container
-            <div class="countdown-container">
-                <p class="countdown-label">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px; margin-right: 6px;">
-                        <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/>
-                        <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.4"/>
-                        <circle cx="12" cy="12" r="2"/>
-                        <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.4"/>
-                        <path d="M19.1 4.9C23 8.8 23 15.2 19.1 19.1"/>
-                    </svg>
-                    Launching In:
-                </p>
-                <div id="countdown-timer" class="countdown-timer">
-                    <div class="time-box"><span id="days">00</span><span class="time-label">Days</span></div>
-                    <div class="time-box"><span id="hours">00</span><span class="time-label">Hours</span></div>
-                    <div class="time-box"><span id="minutes">00</span><span class="time-label">Mins</span></div>
-                    <div class="time-box"><span id="seconds">00</span><span class="time-label">Secs</span></div>
-                </div> 
-            </div> -->
             
-
 <!-- Streaming Directory / Listen Elsewhere Card -->
 <section class="listen-card" aria-labelledby="listen-elsewhere-heading">
     <h2 id="listen-elsewhere-heading">Listen Everywhere</h2>
@@ -382,35 +361,7 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
         </div>
     </div>
 
-<!-- <script>
-    // --- COUNTDOWN SCRIPT ---
-    // Midnight MST on Dec 26, 2026 (07:00:00 UTC)
-    const targetDate = new Date("2026-12-26T00:00:00-07:00").getTime();
 
-    function updateCountdown() {
-        const now = new Date().getTime();
-        const difference = targetDate - now;
-
-        if (difference <= 0) {
-            document.getElementById("countdown-timer").innerHTML = "<p style='color: var(--accent-gold); font-family: \"Bree Serif\", serif; font-size: 1.2rem;'>We are live!</p>";
-            clearInterval(timerInterval);
-            return;
-        }
-
-        const days = Math.floor(difference / (1000 * 60 * 60 * 24));
-        const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-        const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
-        const seconds = Math.floor((difference % (1000 * 60)) / 1000);
-
-        document.getElementById("days").innerText = String(days).padStart(2, '0');
-        document.getElementById("hours").innerText = String(hours).padStart(2, '0');
-        document.getElementById("minutes").innerText = String(minutes).padStart(2, '0');
-        document.getElementById("seconds").innerText = String(seconds).padStart(2, '0');
-    }
-
-    updateCountdown();
-    const timerInterval = setInterval(updateCountdown, 1000);
--->
     // --- ALBUM ARTWORK (iTunes Search API) ---
     const PLACEHOLDER_ART = 'images/acclogo-tr.png';
     const FALLBACK_ARTIST = "America's Country Classics";
