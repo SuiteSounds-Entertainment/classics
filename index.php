@@ -361,7 +361,7 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
         </div>
     </div>
 
-
+<script>
     // --- ALBUM ARTWORK (iTunes Search API) ---
     const PLACEHOLDER_ART = 'images/acclogo-tr.png';
     const FALLBACK_ARTIST = "America's Country Classics";
