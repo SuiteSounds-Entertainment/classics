@@ -208,7 +208,7 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
               </button>
             </div>
     
-            <!-- Countdown Timer Container 
+            <!-- Countdown Timer Container -->
             <div class="countdown-container">
                 <p class="countdown-label">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px; margin-right: 6px;">
@@ -227,7 +227,7 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
                     <div class="time-box"><span id="seconds">00</span><span class="time-label">Secs</span></div>
                 </div>
             </div> 
-            -->
+            
 
 <!-- Streaming Directory / Listen Elsewhere Card -->
 <section class="listen-card" aria-labelledby="listen-elsewhere-heading">
