@@ -212,7 +212,7 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
               </button>
             </div>
     
-            <!-- Countdown Timer Container -->
+            <!-- Countdown Timer Container
             <div class="countdown-container">
                 <p class="countdown-label">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px; margin-right: 6px;">
@@ -229,8 +229,8 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
                     <div class="time-box"><span id="hours">00</span><span class="time-label">Hours</span></div>
                     <div class="time-box"><span id="minutes">00</span><span class="time-label">Mins</span></div>
                     <div class="time-box"><span id="seconds">00</span><span class="time-label">Secs</span></div>
-                </div>
-            </div> 
+                </div> 
+            </div> -->
             
 
 <!-- Streaming Directory / Listen Elsewhere Card -->
@@ -382,7 +382,7 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
         </div>
     </div>
 
-<script>
+<!-- <script>
     // --- COUNTDOWN SCRIPT ---
     // Midnight MST on Dec 26, 2026 (07:00:00 UTC)
     const targetDate = new Date("2026-12-26T00:00:00-07:00").getTime();
@@ -410,7 +410,7 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
 
     updateCountdown();
     const timerInterval = setInterval(updateCountdown, 1000);
-
+-->
     // --- ALBUM ARTWORK (iTunes Search API) ---
     const PLACEHOLDER_ART = 'images/acclogo-tr.png';
     const FALLBACK_ARTIST = "America's Country Classics";
