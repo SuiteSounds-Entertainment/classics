@@ -228,7 +228,8 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
                     <div class="time-box"><span id="seconds">00</span><span class="time-label">Secs</span></div>
                 </div>
             </div>
-<!-- Streaming Directory / Listen Elsewhere Card -->
+
+<!-- Streaming Directory / Listen Elsewhere Card 
 <section class="listen-card" aria-labelledby="listen-elsewhere-heading">
     <h2 id="listen-elsewhere-heading">Listen Everywhere</h2>
     <p class="listen-subtitle">Find America&rsquo;s Country Classics on your favorite radio directory:</p>
@@ -260,7 +261,7 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
             </svg>
             <span>Radio.fm</span>
         </a>
--->
+
         <a href="https://netchoiceradio.com/station/americas-country-classics" target="_blank" rel="noopener noreferrer" class="listen-btn">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
@@ -290,7 +291,7 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
     </div>
     <p class="listen-note">Direct stream links for VLC, Winamp, iTunes, and mobile media players.</p>
 </section>
-
+-->
             <section class="acc-story-card" aria-labelledby="acc-story-heading">
               <h2 id="acc-story-heading">About America’s Country Classics</h2>
 
