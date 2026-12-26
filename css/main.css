@@ -251,6 +251,74 @@ h2 {
     color: #fbbf24;
 }
 
+/* --- STREAMING DIRECTORY / LISTEN ELSEWHERE CARD --- */
+.listen-card {
+    max-width: 728px;
+    margin: 28px auto;
+    padding: 24px 28px;
+    border-radius: 6px;
+    background-color: var(--bg-dark);
+    border: 1px solid var(--border-color);
+    text-align: center;
+}
+
+.listen-card h2 {
+    font-family: 'Bree Serif', serif;
+    color: var(--accent-gold);
+    font-size: 1.35rem;
+    margin: 0 0 6px;
+    line-height: 1.3;
+}
+
+.listen-card .listen-subtitle {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin: 0 0 18px;
+}
+
+.listen-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 12px;
+}
+
+.listen-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 14px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    color: var(--text-light);
+    text-decoration: none;
+    font-family: 'Bree Serif', serif;
+    font-size: 0.95rem;
+    transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+}
+
+.listen-btn:hover {
+    border-color: var(--accent-gold);
+    color: var(--accent-gold);
+    background-color: #24201b;
+    transform: translateY(-2px);
+}
+
+.listen-btn svg {
+    flex-shrink: 0;
+    color: var(--accent-gold);
+}
+
+@media (max-width: 600px) {
+    .listen-card {
+        padding: 20px 18px;
+    }
+    .listen-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
 .social-links {
     display: flex;
     justify-content: center;
