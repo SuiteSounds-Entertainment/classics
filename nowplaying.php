@@ -8,9 +8,9 @@ $ignore_tags  = ['adwtag_'];
 $cache_ttl    = 10;
 $history_max  = 120; // raised from 4 so the 12-hour modal has real history
 
-$history_file = __DIR__ . '/song_history.json';
-$cache_file   = __DIR__ . '/nowplaying_cache.json';
-$lock_file    = __DIR__ . '/nowplaying.lock';
+$history_file = __DIR__ . '/../data/song_history.json';
+$cache_file   = __DIR__ . '/../data/nowplaying_cache.json';
+$lock_file    = __DIR__ . '/../data/nowplaying.lock';
 // ------------------------------------------
 
 $lock = null;
