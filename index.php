@@ -228,28 +228,24 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
         
         <a href="https://www.liveradio.ie/stations/americas-country-classics" target="_blank" rel="noopener noreferrer" class="listen-btn">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/>
-                <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.4"/>
                 <circle cx="12" cy="12" r="2"/>
-                <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.4"/>
-                <path d="M19.1 4.9C23 8.8 23 15.2 19.1 19.1"/>
+                <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/>
             </svg>
             <span>LiveRadio.ie</span>
         </a>
 
         <a href="https://www.radioguide.fm/internet-radio-usa-utah/americas-country-classics" target="_blank" rel="noopener noreferrer" class="listen-btn">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
-                <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="2"/>
+                <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/>
             </svg>
             <span>RadioGuide.fm</span>
         </a>
 
         <a href="https://netchoiceradio.com/station/americas-country-classics" target="_blank" rel="noopener noreferrer" class="listen-btn">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                <circle cx="12" cy="12" r="2"/>
+                <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/>
             </svg>
             <span>NetChoice Radio</span>
         </a>
