@@ -225,8 +225,8 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
             </svg>
             <span>Online Radio Box</span>
         </a>
-<!--
-        <a href="https://streema.com/" target="_blank" rel="noopener noreferrer" class="listen-btn">
+        
+        <a href="https://www.liveradio.ie/stations/americas-country-classics" target="_blank" rel="noopener noreferrer" class="listen-btn">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/>
                 <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.4"/>
@@ -234,9 +234,9 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
                 <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.4"/>
                 <path d="M19.1 4.9C23 8.8 23 15.2 19.1 19.1"/>
             </svg>
-            <span>Streema</span>
+            <span>LiveRadio.ie</span>
         </a>
-
+<!--
         <a href="https://radio.fm/" target="_blank" rel="noopener noreferrer" class="listen-btn">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
