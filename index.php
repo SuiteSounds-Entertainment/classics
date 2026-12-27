@@ -1,8 +1,8 @@
 <?php
 // Pre-fetch stream data & iTunes artwork on server-load for instant rendering & caching
 // Adjust $trr_history_file to the actual path of the TRR stream's song_history.json on the droplet.
-$trr_history_file = __DIR__ . '/song_history.json';
-$cache_file       = __DIR__ . '/artwork_cache.json';
+$trr_history_file = __DIR__ . '/../data/song_history.json';
+$cache_file       = __DIR__ . '/../data/artwork_cache.json';
 
 $fallback_artwork        = 'images/acclogo-tr.png';
 $initial_current_artist  = "America's Country Classics";
