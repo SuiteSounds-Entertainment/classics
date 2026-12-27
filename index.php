@@ -270,7 +270,7 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
             </svg>
             <span>Radoxo</span>
         </a>
-        <p class="Note: some links will open a page that plays audio automatically.</p>
+        <p class="listen-note">Note: some links will open a page that plays audio automatically.</p>
     </div>
         <hr class="listen-divider">
     <p class="listen-section-label">Direct Audio Streams</p>
