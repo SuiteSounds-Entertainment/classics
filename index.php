@@ -242,7 +242,14 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
             <span>RadioGuide.fm</span>
         </a>
 
-        <a href="https://netchoiceradio.com/station/americas-country-classics" target="_blank" rel="noopener noreferrer" class="listen-btn">
+        <a href="https://www.liveradio.uk/stations/americas-country-classics" target="_blank" rel="noopener noreferrer" class="listen-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="2"/>
+                <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/>
+            </svg>
+            <span>LiveRadio.uk</span>
+        </a>
+                <a href="https://netchoiceradio.com/station/americas-country-classics" target="_blank" rel="noopener noreferrer" class="listen-btn">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="2"/>
                 <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/>
@@ -255,6 +262,13 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
                 <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/>
             </svg>
             <span>Forward My Stream</span>
+        </a>
+                <a href="https://radoxo.com/usa/americas-country-classics" target="_blank" rel="noopener noreferrer" class="listen-btn">
+             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="2"/>
+                <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/>
+            </svg>
+            <span>Radoxo</span>
         </a>
     </div>
         <hr class="listen-divider">
