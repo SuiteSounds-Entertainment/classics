@@ -333,7 +333,14 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
         <p class="copyright">
   Copyright &copy; <span id="copyright-years">2026</span> SuiteSounds Entertainment, LLC. All Rights Reserved.
 </p>
-
+<p>
+        <a href="https://stationplaylist.com" target="_blank" rel="noopener noreferrer" aria-label="StationPlaylist Automation Software">
+            <img src="images/splpowered.png" alt="America's Country is powered by Station Playlist" width="88" height="31" loading="lazy" style="margin-right: 20px;">
+        </a>
+        <a href="https://angryaudio.com/products/c6s/" target="_blank" rel="noopener noreferrer" aria-label="Angry Audio Chameleon Audio Processing">
+            <img src="images/AAlogo88x31.jpg" alt="Angry Audio Chameleon Audio Processing" width="88" height="31" loading="lazy">
+        </a>
+    </p>
 <script>
   (function () {
     const startYear = 2026;
