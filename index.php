@@ -234,6 +234,14 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
             <span>LiveRadio.ie</span>
         </a>
 
+                <a href="https://mytuner-radio.com/radio/americas-country-classics-507343/" target="_blank" rel="noopener noreferrer" class="listen-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="2"/>
+                <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/>
+            </svg>
+            <span>MyTuner Radio</span>
+        </a>
+
         <a href="https://www.radioguide.fm/internet-radio-usa-utah/americas-country-classics" target="_blank" rel="noopener noreferrer" class="listen-btn">
              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="2"/>
