@@ -208,6 +208,18 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
 
                 <span id="acc-live-pill" class="acc-live-pill">Ready</span>
 
+                <label class="acc-sleep-wrap">
+                  <span class="sr-only">Sleep Timer</span>
+                  <select id="acc-sleep-timer" class="acc-sleep-select" aria-label="Sleep timer">
+                    <option value="0">Sleep</option>
+                    <option value="10">10m</option>
+                    <option value="15">15m</option>
+                    <option value="20">20m</option>
+                    <option value="30">30m</option>
+                    <option value="60">60m</option>
+                  </select>
+                </label>
+
                 <label class="acc-volume-wrap">
                   <span class="sr-only">Stream Volume</span>
                   <input id="acc-volume" type="range" min="0" max="1" step="0.05" value="1">
@@ -621,6 +633,64 @@ function syncMediaSession(artist, title, artworkUrl) {
                 }
             }
         }, delay);
+    }
+    // --- SLEEP TIMER ---
+    const sleepSelect = document.getElementById('acc-sleep-timer');
+    let sleepTimeout = null;
+    let sleepInterval = null;
+    let sleepEndTime = 0;
+
+    function formatRemaining(ms) {
+        const totalSec = Math.max(0, Math.ceil(ms / 1000));
+        const mins = Math.floor(totalSec / 60);
+        const secs = totalSec % 60;
+        return mins > 0 ? `${mins}:${String(secs).padStart(2, '0')}` : `${secs}s`;
+    }
+
+    function clearSleepTimer(resetSelect = true) {
+        if (sleepTimeout !== null) {
+            clearTimeout(sleepTimeout);
+            sleepTimeout = null;
+        }
+        if (sleepInterval !== null) {
+            clearInterval(sleepInterval);
+            sleepInterval = null;
+        }
+        sleepEndTime = 0;
+        if (sleepSelect) {
+            sleepSelect.classList.remove('is-active');
+            sleepSelect.title = 'Sleep timer';
+            if (resetSelect) sleepSelect.value = '0';
+        }
+    }
+
+    function updateSleepTooltip() {
+        if (!sleepSelect || !sleepEndTime) return;
+        const remaining = sleepEndTime - Date.now();
+        if (remaining <= 0) return;
+        sleepSelect.title = `Sleep in ${formatRemaining(remaining)}`;
+    }
+
+    if (sleepSelect) {
+        sleepSelect.addEventListener('change', () => {
+            const minutes = Number(sleepSelect.value);
+            clearSleepTimer(false);
+
+            if (!minutes) {
+                sleepSelect.value = '0';
+                return;
+            }
+
+            sleepEndTime = Date.now() + minutes * 60 * 1000;
+            sleepSelect.classList.add('is-active');
+            updateSleepTooltip();
+
+            sleepInterval = setInterval(updateSleepTooltip, 1000);
+            sleepTimeout = setTimeout(() => {
+                clearSleepTimer(true);
+                stopStream(true);
+            }, minutes * 60 * 1000);
+        });
     }
 
     function armStallWatchdog() {
