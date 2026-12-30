@@ -158,7 +158,7 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
     }
     </script>
     <link rel="stylesheet" href="css/main.css?v=4.0">
-    <link rel="stylesheet" href="css/player.css?v=1.5">
+    <link rel="stylesheet" href="css/player.css?v=2.0">
 </head>
 <body>
 
