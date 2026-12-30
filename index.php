@@ -553,7 +553,7 @@ function syncMediaSession(artist, title, artworkUrl) {
         setArtwork(url);
     }
 
-    // --- CUSTOM AUDIO PLAYER & MEDIA SESSION ACTIONS ---
+        // --- CUSTOM AUDIO PLAYER, AUTO-RECONNECT & MEDIA SESSION ACTIONS ---
     const audio = document.getElementById('acc-audio');
     const playBtn = document.getElementById('acc-play-btn');
     const playIcon = document.getElementById('acc-play-icon');
@@ -562,63 +562,190 @@ function syncMediaSession(artist, title, artworkUrl) {
     const volumeInput = document.getElementById('acc-volume');
     const playerWrap = playBtn ? playBtn.closest('.acc-custom-player') : null;
 
+    const RECONNECT_BASE_MS = 2000;
+    const RECONNECT_MAX_MS = 30000;
+    const STALL_TIMEOUT_MS = 12000;
+
+    let userStopped = true;
+    let reconnectTimer = null;
+    let stallTimer = null;
+    let reconnectAttempt = 0;
+    let isReconnecting = false;
+
+    function clearReconnectTimer() {
+        if (reconnectTimer !== null) {
+            clearTimeout(reconnectTimer);
+            reconnectTimer = null;
+        }
+    }
+
+    function clearStallTimer() {
+        if (stallTimer !== null) {
+            clearTimeout(stallTimer);
+            stallTimer = null;
+        }
+    }
+
+    function setPlayerUI(state, pillText, pressed) {
+        if (playerWrap) playerWrap.dataset.state = state;
+        if (livePill && pillText) livePill.textContent = pillText;
+        if (playIcon) playIcon.innerHTML = pressed ? '&#10074;&#10074;' : '&#9654;';
+        if (playLabel) playLabel.textContent = pressed ? 'Pause' : 'Listen Live';
+        if (playBtn) playBtn.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+    }
+
+    function scheduleReconnect(reason) {
+        if (userStopped || !audio) return;
+        clearReconnectTimer();
+        clearStallTimer();
+
+        isReconnecting = true;
+        const backoff = Math.min(RECONNECT_MAX_MS, RECONNECT_BASE_MS * Math.pow(2, reconnectAttempt));
+        const jitter = Math.floor(Math.random() * 500);
+        const delay = backoff + jitter;
+        reconnectAttempt += 1;
+
+        setPlayerUI('loading', `Reconnecting (${reconnectAttempt})`, true);
+        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+
+        reconnectTimer = setTimeout(async () => {
+            if (userStopped) return;
+            try {
+                audio.load();
+                await audio.play();
+                syncMediaSession(latestArtist, latestTitle, latestArtUrl);
+            } catch (err) {
+                console.warn(`Stream reconnect failed (${reason}):`, err);
+                if (!userStopped) {
+                    scheduleReconnect('retry-failed');
+                }
+            }
+        }, delay);
+    }
+
+    function armStallWatchdog() {
+        if (userStopped || stallTimer !== null) return;
+        stallTimer = setTimeout(() => {
+            stallTimer = null;
+            if (!userStopped && audio && !audio.paused) {
+                scheduleReconnect('stall-timeout');
+            }
+        }, STALL_TIMEOUT_MS);
+    }
+
     async function startStream() {
         if (!audio) return;
+        userStopped = false;
+        isReconnecting = false;
+        reconnectAttempt = 0;
+        clearReconnectTimer();
+        clearStallTimer();
+
+        setPlayerUI('loading', 'Connecting', true);
         audio.load();
         try {
             await audio.play();
             syncMediaSession(latestArtist, latestTitle, latestArtUrl);
         } catch (err) {
-            if (playerWrap) playerWrap.dataset.state = 'error';
-            if (livePill) livePill.textContent = 'Stream Error';
             console.error('Stream playback failed:', err);
+            if (!userStopped) {
+                scheduleReconnect('initial-play');
+            } else {
+                setPlayerUI('error', 'Stream Error', false);
+            }
         }
     }
 
-    function stopStream() {
+    function stopStream(markStopped = true) {
+        if (markStopped) {
+            userStopped = true;
+        }
+        isReconnecting = false;
+        clearReconnectTimer();
+        clearStallTimer();
+
         if (!audio) return;
         audio.pause();
+        setPlayerUI('paused', markStopped ? 'Stopped' : 'Paused', false);
+        if ('mediaSession' in navigator) {
+            navigator.mediaSession.playbackState = markStopped ? 'none' : 'paused';
+        }
     }
 
     if (playBtn && audio) {
         playBtn.addEventListener('click', () => {
-            if (audio.paused) {
+            if (userStopped || audio.paused) {
                 startStream();
             } else {
-                stopStream();
+                stopStream(true);
             }
         });
 
         audio.addEventListener('waiting', () => {
-            if (playerWrap) playerWrap.dataset.state = 'loading';
-            if (livePill) livePill.textContent = 'Buffering';
+            if (userStopped) return;
+            setPlayerUI('loading', isReconnecting ? `Reconnecting (${reconnectAttempt})` : 'Buffering', true);
+            armStallWatchdog();
+        });
+
+        audio.addEventListener('stalled', () => {
+            if (userStopped) return;
+            setPlayerUI('loading', 'Buffering', true);
+            armStallWatchdog();
         });
 
         audio.addEventListener('playing', () => {
-            if (playerWrap) playerWrap.dataset.state = 'playing';
-            if (livePill) livePill.textContent = 'Live';
-            if (playIcon) playIcon.innerHTML = '&#10074;&#10074;';
-            if (playLabel) playLabel.textContent = 'Pause';
-            playBtn.setAttribute('aria-pressed', 'true');
+            reconnectAttempt = 0;
+            isReconnecting = false;
+            clearReconnectTimer();
+            clearStallTimer();
+            setPlayerUI('playing', 'Live', true);
             if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
             syncMediaSession(latestArtist, latestTitle, latestArtUrl);
         });
 
         audio.addEventListener('pause', () => {
-            if (playerWrap) playerWrap.dataset.state = 'paused';
-            if (livePill) livePill.textContent = 'Paused';
-            if (playIcon) playIcon.innerHTML = '&#9654;';
-            if (playLabel) playLabel.textContent = 'Listen Live';
-            playBtn.setAttribute('aria-pressed', 'false');
+            clearStallTimer();
+            // Ignore transient pauses caused by audio.load() during a reconnect attempt
+            if (isReconnecting || reconnectTimer !== null) return;
+            if (!userStopped) {
+                // OS/browser interrupted playback while we wanted it live
+                scheduleReconnect('pause-interrupt');
+                return;
+            }
+            setPlayerUI('paused', 'Paused', false);
             if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
         });
 
+        audio.addEventListener('ended', () => {
+            clearStallTimer();
+            if (!userStopped) {
+                scheduleReconnect('stream-ended');
+            }
+        });
+
         audio.addEventListener('error', () => {
-            if (playerWrap) playerWrap.dataset.state = 'error';
-            if (livePill) livePill.textContent = 'Stream Error';
-            if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
+            clearStallTimer();
+            if (userStopped) {
+                setPlayerUI('error', 'Stream Error', false);
+                if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
+                return;
+            }
+            scheduleReconnect('media-error');
         });
     }
+
+    window.addEventListener('online', () => {
+        if (!userStopped) {
+            reconnectAttempt = 0;
+            scheduleReconnect('network-online');
+        }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && !userStopped && audio && audio.paused && reconnectTimer === null) {
+            scheduleReconnect('visibility-resume');
+        }
+    });
 
     if (volumeInput && audio) {
         volumeInput.addEventListener('input', () => {
@@ -628,11 +755,8 @@ function syncMediaSession(artist, title, artworkUrl) {
 
     if ('mediaSession' in navigator) {
         navigator.mediaSession.setActionHandler('play', startStream);
-        navigator.mediaSession.setActionHandler('pause', stopStream);
-        navigator.mediaSession.setActionHandler('stop', () => {
-            stopStream();
-            if (livePill) livePill.textContent = 'Stopped';
-        });
+        navigator.mediaSession.setActionHandler('pause', () => stopStream(true));
+        navigator.mediaSession.setActionHandler('stop', () => stopStream(true));
     }
 
     // --- AUTO-FIT SONG TITLE ON ONE LINE ---
