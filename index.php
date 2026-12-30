@@ -435,34 +435,34 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
     let currentArtKey = latestArtist + '|' + latestTitle;
     let lastMediaKey = '';
 
-    function syncMediaSession(artist, title, artworkUrl) {
-        if (!('mediaSession' in navigator)) return;
+function syncMediaSession(artist, title, artworkUrl) {
+    if (!('mediaSession' in navigator)) return;
 
-        const key = `${artist}|${title}|${artworkUrl || ''}`;
-        if (key === lastMediaKey) return;
-        lastMediaKey = key;
+    const key = `${artist}|${title}|${artworkUrl || ''}`;
+    if (key === lastMediaKey) return;
+    lastMediaKey = key;
 
-        const artworkList = [];
-        if (artworkUrl && artworkUrl !== PLACEHOLDER_ART) {
-            artworkList.push({
-                src: new URL(artworkUrl, window.location.href).href,
-                sizes: '300x300',
-                type: 'image/jpeg'
-            });
-        }
-        artworkList.push({
+    const hasRealArt = artworkUrl && artworkUrl !== PLACEHOLDER_ART;
+    const artworkList = hasRealArt
+        ? [{
+            src: new URL(artworkUrl, window.location.href).href,
+            sizes: '600x600',
+            type: 'image/jpeg'
+          }]
+        : [{
             src: new URL(PLACEHOLDER_ART, window.location.href).href,
             sizes: '512x512',
             type: 'image/png'
-        });
+          }];
 
-        navigator.mediaSession.metadata = new MediaMetadata({
-            title: title || 'Live Broadcast',
-            artist: artist || FALLBACK_ARTIST,
-            album: STATION_NAME,
-            artwork: artworkList
-        });
-    }
+    navigator.mediaSession.metadata = new MediaMetadata({
+        title: title || 'Live Broadcast',
+        artist: artist || FALLBACK_ARTIST,
+        album: STATION_NAME,
+        artwork: artworkList
+    });
+}
+
 
     function cleanForSearch(str) {
         return str
@@ -499,7 +499,7 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
             });
 
             const url = match && match.artworkUrl100
-                ? match.artworkUrl100.replace('100x100bb', '300x300bb')
+                ? match.artworkUrl100.replace('100x100bb', '600x600bb')
                 : null;
 
             artCache.set(key, url);
