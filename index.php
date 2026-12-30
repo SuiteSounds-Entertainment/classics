@@ -213,7 +213,7 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
             </div>
             
 <!-- Streaming Directory / Listen Elsewhere Card -->
-<section class="listen-card" aria-labelledby="listen-elsewhere-heading">
+<section id="listen" class="listen-card" aria-labelledby="listen-elsewhere-heading">
     <h2 id="listen-elsewhere-heading">Listen Everywhere</h2>
     <p class="listen-subtitle">Find America&rsquo;s Country Classics on your favorite radio directory:</p>
 
