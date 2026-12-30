@@ -203,7 +203,7 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
 
                 <button type="button" id="acc-play-btn" class="acc-play-btn" aria-pressed="false" aria-label="Play live stream">
                   <span id="acc-play-icon" aria-hidden="true">&#9654;</span>
-                  <span class="acc-play-label">Listen Live</span>
+                 <span class="acc-play-label">Listen</span>
                 </button>
 
                 <span id="acc-live-pill" class="acc-live-pill">Ready</span>
