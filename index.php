@@ -158,6 +158,7 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
     }
     </script>
     <link rel="stylesheet" href="css/main.css?v=4.0">
+    <link rel="stylesheet" href="css/player.css?v=1.0">
 </head>
 <body>
 
@@ -192,14 +193,30 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
                   </div>
                 </div>
               </div>
-                    <!-- Integrated HTML5 Audio Player -->
-                <audio class="acc-audio-player" controls preload="none">
-                <source src="https://ais-sa2.cdnstream1.com/1977_128.aac" type="audio/aac">
-                Your browser does not support the audio element.
-                </audio> 
+
+              <!-- Custom HTML5 Audio Player -->
+              <div class="acc-custom-player" data-state="paused">
+                <audio id="acc-audio" class="acc-audio-player" preload="none">
+                  <source src="https://ais-sa2.cdnstream1.com/1977_128.aac" type="audio/aac">
+                  Your browser does not support the audio element.
+                </audio>
+
+                <button type="button" id="acc-play-btn" class="acc-play-btn" aria-pressed="false" aria-label="Play live stream">
+                  <span id="acc-play-icon" aria-hidden="true">&#9654;</span>
+                  <span class="acc-play-label">Listen Live</span>
+                </button>
+
+                <span id="acc-live-pill" class="acc-live-pill">Ready</span>
+
+                <label class="acc-volume-wrap">
+                  <span class="sr-only">Stream Volume</span>
+                  <input id="acc-volume" type="range" min="0" max="1" step="0.05" value="1">
+                </label>
+              </div>
+
               <div class="recent-tracks">
                 <h4>Recently played</h4>
-                <ul id="np-history"> 
+                <ul id="np-history">
                   <?php foreach ($initial_history as $hist_item): ?>
                     <?php list($h_artist, $h_title) = parseAccTrack($hist_item); ?>
                     <li><strong><?php echo htmlspecialchars($h_artist); ?></strong> - <?php echo htmlspecialchars($h_title); ?></li>
@@ -211,7 +228,7 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
                 View More Song History &rarr;
               </button>
             </div>
-            
+
 <!-- Streaming Directory / Listen Elsewhere Card -->
 <section id="listen" class="listen-card" aria-labelledby="listen-elsewhere-heading">
     <h2 id="listen-elsewhere-heading">Listen Everywhere</h2>
@@ -225,7 +242,7 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
             </svg>
             <span>Audacy</span>
         </a>
-        
+
         <a href="https://onlineradiobox.com/us/americascountryclassics" target="_blank" rel="noopener noreferrer" class="listen-btn">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="2"/>
@@ -233,7 +250,7 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
             </svg>
             <span>Online Radio Box</span>
         </a>
-        
+
         <a href="https://www.liveradio.ie/stations/americas-country-classics" target="_blank" rel="noopener noreferrer" class="listen-btn">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="2"/>
@@ -242,7 +259,7 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
             <span>LiveRadio.ie</span>
         </a>
 
-                <a href="https://mytuner-radio.com/radio/americas-country-classics-507343/" target="_blank" rel="noopener noreferrer" class="listen-btn">
+        <a href="https://mytuner-radio.com/radio/americas-country-classics-507343/" target="_blank" rel="noopener noreferrer" class="listen-btn">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="2"/>
                 <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/>
@@ -265,30 +282,33 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
             </svg>
             <span>LiveRadio.uk</span>
         </a>
-                <a href="https://netchoiceradio.com/station/americas-country-classics" target="_blank" rel="noopener noreferrer" class="listen-btn">
+
+        <a href="https://netchoiceradio.com/station/americas-country-classics" target="_blank" rel="noopener noreferrer" class="listen-btn">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="2"/>
                 <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/>
             </svg>
             <span>NetChoice Radio</span>
         </a>
-                <a href="https://forwardmystream.com/station/americascountryclassics" target="_blank" rel="noopener noreferrer" class="listen-btn">
+
+        <a href="https://forwardmystream.com/station/americascountryclassics" target="_blank" rel="noopener noreferrer" class="listen-btn">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="2"/>
                 <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/>
             </svg>
             <span>Forward My Stream</span>
         </a>
-                <a href="https://radoxo.com/usa/americas-country-classics" target="_blank" rel="noopener noreferrer" class="listen-btn">
+
+        <a href="https://radoxo.com/usa/americas-country-classics" target="_blank" rel="noopener noreferrer" class="listen-btn">
              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="2"/>
                 <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/>
             </svg>
             <span>Radoxo</span>
         </a>
-            </div>
-        <p class="listen-note">Note: some links will open a page that plays audio automatically.</p>
-        <hr class="listen-divider">
+    </div>
+    <p class="listen-note">Note: some links will open a page that plays audio automatically.</p>
+    <hr class="listen-divider">
     <p class="listen-section-label">Direct Audio Streams</p>
 
     <div class="direct-streams-grid">
@@ -403,11 +423,46 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
     </div>
 
 <script>
-    // --- ALBUM ARTWORK (iTunes Search API) ---
+    // --- ALBUM ARTWORK (iTunes Search API) & MEDIA SESSION ---
     const PLACEHOLDER_ART = 'images/acclogo-tr.png';
     const FALLBACK_ARTIST = "America's Country Classics";
+    const STATION_NAME = "America's Country Classics";
     const artCache = new Map();
-    let currentArtKey = <?php echo json_encode($initial_current_artist . '|' . $initial_current_title); ?>;
+
+    let latestArtist = <?php echo json_encode($initial_current_artist); ?>;
+    let latestTitle  = <?php echo json_encode($initial_current_title); ?>;
+    let latestArtUrl = <?php echo json_encode($initial_artwork); ?>;
+    let currentArtKey = latestArtist + '|' + latestTitle;
+    let lastMediaKey = '';
+
+    function syncMediaSession(artist, title, artworkUrl) {
+        if (!('mediaSession' in navigator)) return;
+
+        const key = `${artist}|${title}|${artworkUrl || ''}`;
+        if (key === lastMediaKey) return;
+        lastMediaKey = key;
+
+        const artworkList = [];
+        if (artworkUrl && artworkUrl !== PLACEHOLDER_ART) {
+            artworkList.push({
+                src: new URL(artworkUrl, window.location.href).href,
+                sizes: '300x300',
+                type: 'image/jpeg'
+            });
+        }
+        artworkList.push({
+            src: new URL(PLACEHOLDER_ART, window.location.href).href,
+            sizes: '512x512',
+            type: 'image/png'
+        });
+
+        navigator.mediaSession.metadata = new MediaMetadata({
+            title: title || 'Live Broadcast',
+            artist: artist || FALLBACK_ARTIST,
+            album: STATION_NAME,
+            artwork: artworkList
+        });
+    }
 
     function cleanForSearch(str) {
         return str
@@ -463,19 +518,27 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
                 img.onerror = null;
                 img.src = PLACEHOLDER_ART;
                 img.classList.add('is-placeholder');
+                latestArtUrl = PLACEHOLDER_ART;
+                syncMediaSession(latestArtist, latestTitle, PLACEHOLDER_ART);
             };
             img.src = url;
             img.classList.remove('is-placeholder');
+            latestArtUrl = url;
         } else {
             img.onerror = null;
             img.src = PLACEHOLDER_ART;
             img.classList.add('is-placeholder');
+            latestArtUrl = PLACEHOLDER_ART;
         }
+        syncMediaSession(latestArtist, latestTitle, latestArtUrl);
     }
 
     async function updateNowPlayingArt(artist, title, force = false) {
         const key = artist + '|' + title;
-        if (!force && key === currentArtKey) return;
+        if (!force && key === currentArtKey) {
+            syncMediaSession(artist, title, latestArtUrl);
+            return;
+        }
         currentArtKey = key;
 
         if (!artist || artist === FALLBACK_ARTIST || artist === 'Live Broadcast') {
@@ -488,6 +551,88 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
 
         if (currentArtKey !== key) return;
         setArtwork(url);
+    }
+
+    // --- CUSTOM AUDIO PLAYER & MEDIA SESSION ACTIONS ---
+    const audio = document.getElementById('acc-audio');
+    const playBtn = document.getElementById('acc-play-btn');
+    const playIcon = document.getElementById('acc-play-icon');
+    const playLabel = playBtn ? playBtn.querySelector('.acc-play-label') : null;
+    const livePill = document.getElementById('acc-live-pill');
+    const volumeInput = document.getElementById('acc-volume');
+    const playerWrap = playBtn ? playBtn.closest('.acc-custom-player') : null;
+
+    async function startStream() {
+        if (!audio) return;
+        audio.load();
+        try {
+            await audio.play();
+            syncMediaSession(latestArtist, latestTitle, latestArtUrl);
+        } catch (err) {
+            if (playerWrap) playerWrap.dataset.state = 'error';
+            if (livePill) livePill.textContent = 'Stream Error';
+            console.error('Stream playback failed:', err);
+        }
+    }
+
+    function stopStream() {
+        if (!audio) return;
+        audio.pause();
+    }
+
+    if (playBtn && audio) {
+        playBtn.addEventListener('click', () => {
+            if (audio.paused) {
+                startStream();
+            } else {
+                stopStream();
+            }
+        });
+
+        audio.addEventListener('waiting', () => {
+            if (playerWrap) playerWrap.dataset.state = 'loading';
+            if (livePill) livePill.textContent = 'Buffering';
+        });
+
+        audio.addEventListener('playing', () => {
+            if (playerWrap) playerWrap.dataset.state = 'playing';
+            if (livePill) livePill.textContent = 'Live';
+            if (playIcon) playIcon.innerHTML = '&#10074;&#10074;';
+            if (playLabel) playLabel.textContent = 'Pause';
+            playBtn.setAttribute('aria-pressed', 'true');
+            if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+            syncMediaSession(latestArtist, latestTitle, latestArtUrl);
+        });
+
+        audio.addEventListener('pause', () => {
+            if (playerWrap) playerWrap.dataset.state = 'paused';
+            if (livePill) livePill.textContent = 'Paused';
+            if (playIcon) playIcon.innerHTML = '&#9654;';
+            if (playLabel) playLabel.textContent = 'Listen Live';
+            playBtn.setAttribute('aria-pressed', 'false');
+            if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+        });
+
+        audio.addEventListener('error', () => {
+            if (playerWrap) playerWrap.dataset.state = 'error';
+            if (livePill) livePill.textContent = 'Stream Error';
+            if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
+        });
+    }
+
+    if (volumeInput && audio) {
+        volumeInput.addEventListener('input', () => {
+            audio.volume = Number(volumeInput.value);
+        });
+    }
+
+    if ('mediaSession' in navigator) {
+        navigator.mediaSession.setActionHandler('play', startStream);
+        navigator.mediaSession.setActionHandler('pause', stopStream);
+        navigator.mediaSession.setActionHandler('stop', () => {
+            stopStream();
+            if (livePill) livePill.textContent = 'Stopped';
+        });
     }
 
     // --- AUTO-FIT SONG TITLE ON ONE LINE ---
@@ -553,6 +698,9 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
                 title = parsed.title;
             }
 
+            latestArtist = artist;
+            latestTitle = title;
+
             document.getElementById('np-artist').textContent = artist;
             document.getElementById('np-title').textContent = title;
             fitTitle();
@@ -595,6 +743,7 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
 
     document.addEventListener('DOMContentLoaded', () => {
         fitTitle();
+        syncMediaSession(latestArtist, latestTitle, latestArtUrl);
         fetchNowPlaying();
         setInterval(fetchNowPlaying, 20000);
     });
