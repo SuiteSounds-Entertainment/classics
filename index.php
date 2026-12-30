@@ -226,7 +226,6 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
             <span>Audacy</span>
         </a>
         
-    <div class="listen-grid">
         <a href="https://onlineradiobox.com/us/americascountryclassics" target="_blank" rel="noopener noreferrer" class="listen-btn">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="2"/>
