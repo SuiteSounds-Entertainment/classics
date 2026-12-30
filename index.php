@@ -1,7 +1,7 @@
 <?php
 // Pre-fetch stream data & iTunes artwork on server-load for instant rendering & caching
-// Adjust $trr_history_file to the actual path of the TRR stream's song_history.json on the droplet.
-$trr_history_file = __DIR__ . '/../data/song_history.json';
+// Adjust $acc_history_file to the actual path of the ACC stream's song_history.json on the droplet.
+$acc_history_file = __DIR__ . '/../data/song_history.json';
 $cache_file       = __DIR__ . '/../data/artwork_cache.json';
 
 $fallback_artwork        = 'images/acclogo-tr.png';
@@ -67,7 +67,7 @@ function getAccITunesArtwork($artist, $title, $fallbackArtwork) {
         $artistMatch = ($ra !== '' && $a !== '' && (strpos($ra, $a) !== false || strpos($a, $ra) !== false));
         $titleMatch  = ($rt !== '' && $t !== '' && (strpos($rt, $t) !== false || strpos($t, $rt) !== false));
         if ($artistMatch && $titleMatch && !empty($result['artworkUrl100'])) {
-            return str_replace('100x100bb', '300x300bb', $result['artworkUrl100']);
+            return str_replace('100x100bb', '600x600bb', $result['artworkUrl100']);
         }
     }
 
@@ -76,8 +76,9 @@ function getAccITunesArtwork($artist, $title, $fallbackArtwork) {
 
 $initial_current_full = $initial_current_artist . ' - ' . $initial_current_title;
 
-if (is_readable($trr_history_file)) {
-    $saved_data = json_decode(file_get_contents($trr_history_file), true);
+if (is_readable($acc_history_file)) {
+    $raw_history = @file_get_contents($acc_history_file);
+    $saved_data  = $raw_history ? json_decode($raw_history, true) : null;
     if (!empty($saved_data) && is_array($saved_data)) {
         $display_saved = array_values(array_filter(array_map(function ($item) {
             $line = is_array($item) ? ($item['title'] ?? '') : (string)$item;
@@ -98,7 +99,8 @@ if (is_readable($trr_history_file)) {
 
 $cachedArt = [];
 if (is_readable($cache_file)) {
-    $decodedCache = json_decode(file_get_contents($cache_file), true);
+    $raw_cache    = @file_get_contents($cache_file);
+    $decodedCache = $raw_cache ? json_decode($raw_cache, true) : null;
     if (is_array($decodedCache)) {
         $cachedArt = $decodedCache;
     }
@@ -203,7 +205,7 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
 
                 <button type="button" id="acc-play-btn" class="acc-play-btn" aria-pressed="false" aria-label="Play live stream">
                   <span id="acc-play-icon" aria-hidden="true">&#9654;</span>
-                 <span class="acc-play-label">Listen</span>
+                  <span class="acc-play-label">Listen</span>
                 </button>
 
                 <span id="acc-live-pill" class="acc-live-pill">Ready</span>
@@ -342,10 +344,10 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
 </section>
 
             <section class="acc-story-card" aria-labelledby="acc-story-heading">
-              <h2 id="acc-story-heading">About America’s Country Classics</h2>
+              <h2 id="acc-story-heading">About America&rsquo;s Country Classics</h2>
 
               <p>
-                <strong>America’s Country Classics</strong> was built out of a genuine love for the era when country music was full of unforgettable storytelling, big radio hooks, and songs you still know word-for-word decades later. Growing up on 1990s and 2000s country radio, those records weren’t just background noise—they were the soundtrack to road trips, Friday nights, and everyday life.
+                <strong>America&rsquo;s Country Classics</strong> was built out of a genuine love for the era when country music was full of unforgettable storytelling, big radio hooks, and songs you still know word-for-word decades later. Growing up on 1990s and 2000s country radio, those records weren&rsquo;t just background noise—they were the soundtrack to road trips, Friday nights, and everyday life.
               </p>
 
               <h3>How the Station Sounds</h3>
@@ -353,33 +355,33 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
                 We focus on the big hits from the <strong>90s and 2000s</strong> era of country music. We will also sprinkle in a few <em>Unforgettable</em> songs from huge influential artists like <strong>Merle Haggard, Charley Pride, Hank Williams Jr., George Jones</strong>, and many, many more!
               </p>
               <p>
-                Expect artists like Garth Brooks, George Strait, Shania Twain, Alan Jackson, Brooks &amp; Dunn, Reba McEntire, Tim McGraw, Faith Hill, Vince Gill, Jo Dee Messina, Toby Keith, and Travis Tritt—curated with a real radio programmer’s ear for pacing, variety, and smooth transitions rather than a repetitive, burned-out 40-song loop.
+                Expect artists like Garth Brooks, George Strait, Shania Twain, Alan Jackson, Brooks &amp; Dunn, Reba McEntire, Tim McGraw, Faith Hill, Vince Gill, Jo Dee Messina, Toby Keith, and Travis Tritt—curated with a real radio programmer&rsquo;s ear for pacing, variety, and smooth transitions rather than a repetitive, burned-out 40-song loop.
               </p>
 
               <h3>Built for True Country Fans</h3>
               <p>
-                Every track is carefully curated and mastered for clean, punchy broadcast sound so it feels great whether you’re listening at work, in the garage, or on a long drive.</p>
-                <p>Be sure to check out our sister station, <a href="https://americascountry.us">America’s Country</a>, for Three Decades of Country!</p>
-                <p>Welcome! We're so glad you're here!
+                Every track is carefully curated and mastered for clean, punchy broadcast sound so it feels great whether you&rsquo;re listening at work, in the garage, or on a long drive.
               </p>
+              <p>Be sure to check out our sister station, <a href="https://americascountry.us">America&rsquo;s Country</a>, for Three Decades of Country!</p>
+              <p>Welcome! We're so glad you're here!</p>
             </section>
 
             <!-- Social Media Links -->
             <div class="social-links">
                 <a href="https://www.facebook.com/AmericasCountryClassics/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                         <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
                     </svg>
                     <span>AmericasCountryClassics</span>
                 </a>
                 <a href="https://www.instagram.com/AmericasCountryClassics/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                         <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
                     </svg>
                     <span>@AmericasCountryClassics</span>
                 </a>
                 <a href="mailto:help@americascountryclassics.com" aria-label="Email Us">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <rect width="20" height="16" x="2" y="4" rx="2"/>
                         <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
                     </svg>
@@ -397,36 +399,36 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
             <a href="/about.html#privacy">Privacy Policy</a>
         </p>
         <p class="copyright">
-  Copyright &copy; <span id="copyright-years">2026</span> SuiteSounds Entertainment, LLC. All Rights Reserved.
-</p>
-<p>
-        <a href="https://stationplaylist.com" target="_blank" rel="noopener noreferrer" aria-label="StationPlaylist Automation Software">
-            <img src="images/splpowered.png" alt="America's Country is powered by Station Playlist" width="88" height="31" loading="lazy" style="margin-right: 20px;">
-        </a>
-        <a href="https://angryaudio.com/products/c6s/" target="_blank" rel="noopener noreferrer" aria-label="Angry Audio Chameleon Audio Processing">
-            <img src="images/AAlogo88x31.jpg" alt="Angry Audio Chameleon Audio Processing" width="88" height="31" loading="lazy">
-        </a>
-    </p>
-<script>
-  (function () {
-    const startYear = 2026;
-    const currentYear = new Date().getFullYear();
-    const el = document.getElementById("copyright-years");
-    if (!el) return;
+            Copyright &copy; <span id="copyright-years">2026</span> SuiteSounds Entertainment, LLC. All Rights Reserved.
+        </p>
+        <p>
+            <a href="https://stationplaylist.com" target="_blank" rel="noopener noreferrer" aria-label="StationPlaylist Automation Software">
+                <img src="images/splpowered.png" alt="America's Country Classics is powered by StationPlaylist" width="88" height="31" loading="lazy" style="margin-right: 20px;">
+            </a>
+            <a href="https://angryaudio.com/products/c6s/" target="_blank" rel="noopener noreferrer" aria-label="Angry Audio Chameleon Audio Processing">
+                <img src="images/AAlogo88x31.jpg" alt="Angry Audio Chameleon Audio Processing" width="88" height="31" loading="lazy">
+            </a>
+        </p>
+        <script>
+          (function () {
+            const startYear = 2026;
+            const currentYear = new Date().getFullYear();
+            const el = document.getElementById("copyright-years");
+            if (!el) return;
 
-    el.textContent = currentYear > startYear
-      ? `${startYear} - ${currentYear}`
-      : `${startYear}`;
-  })();
-</script>
+            el.textContent = currentYear > startYear
+              ? `${startYear} - ${currentYear}`
+              : `${startYear}`;
+          })();
+        </script>
     </footer>
 
     <!-- Full History Modal Overlay -->
-    <div id="history-modal" class="modal-overlay">
+    <div id="history-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="history-modal-title" hidden>
         <div class="modal-container">
             <div class="modal-header">
-                <h3>12 Hour Song History</h3>
-                <button type="button" onclick="closeHistoryModal()" class="modal-close">&times;</button>
+                <h3 id="history-modal-title">12 Hour Song History</h3>
+                <button type="button" id="modal-close-btn" onclick="closeHistoryModal()" class="modal-close" aria-label="Close song history modal">&times;</button>
             </div>
             <div id="modal-history-list" class="modal-body">
                 <p style="color: var(--text-muted); text-align: center;">Loading history...</p>
@@ -446,35 +448,35 @@ if (isset($cachedArt['track']) && $cachedArt['track'] === $initial_current_full 
     let latestArtUrl = <?php echo json_encode($initial_artwork); ?>;
     let currentArtKey = latestArtist + '|' + latestTitle;
     let lastMediaKey = '';
+    let lastModalTrigger = null;
 
-function syncMediaSession(artist, title, artworkUrl) {
-    if (!('mediaSession' in navigator)) return;
+    function syncMediaSession(artist, title, artworkUrl) {
+        if (!('mediaSession' in navigator)) return;
 
-    const key = `${artist}|${title}|${artworkUrl || ''}`;
-    if (key === lastMediaKey) return;
-    lastMediaKey = key;
+        const key = `${artist}|${title}|${artworkUrl || ''}`;
+        if (key === lastMediaKey) return;
+        lastMediaKey = key;
 
-    const hasRealArt = artworkUrl && artworkUrl !== PLACEHOLDER_ART;
-    const artworkList = hasRealArt
-        ? [{
-            src: new URL(artworkUrl, window.location.href).href,
-            sizes: '600x600',
-            type: 'image/jpeg'
-          }]
-        : [{
-            src: new URL(PLACEHOLDER_ART, window.location.href).href,
-            sizes: '512x512',
-            type: 'image/png'
-          }];
+        const hasRealArt = artworkUrl && artworkUrl !== PLACEHOLDER_ART;
+        const artworkList = hasRealArt
+            ? [{
+                src: new URL(artworkUrl, window.location.href).href,
+                sizes: '600x600',
+                type: 'image/jpeg'
+              }]
+            : [{
+                src: new URL(PLACEHOLDER_ART, window.location.href).href,
+                sizes: '512x512',
+                type: 'image/png'
+              }];
 
-    navigator.mediaSession.metadata = new MediaMetadata({
-        title: title || 'Live Broadcast',
-        artist: artist || FALLBACK_ARTIST,
-        album: STATION_NAME,
-        artwork: artworkList
-    });
-}
-
+        navigator.mediaSession.metadata = new MediaMetadata({
+            title: title || 'Live Broadcast',
+            artist: artist || FALLBACK_ARTIST,
+            album: STATION_NAME,
+            artwork: artworkList
+        });
+    }
 
     function cleanForSearch(str) {
         return str
@@ -565,75 +567,6 @@ function syncMediaSession(artist, title, artworkUrl) {
         setArtwork(url);
     }
 
-        // --- CUSTOM AUDIO PLAYER, AUTO-RECONNECT & MEDIA SESSION ACTIONS ---
-    const audio = document.getElementById('acc-audio');
-    const playBtn = document.getElementById('acc-play-btn');
-    const playIcon = document.getElementById('acc-play-icon');
-    const playLabel = playBtn ? playBtn.querySelector('.acc-play-label') : null;
-    const livePill = document.getElementById('acc-live-pill');
-    const volumeInput = document.getElementById('acc-volume');
-    const playerWrap = playBtn ? playBtn.closest('.acc-custom-player') : null;
-
-    const RECONNECT_BASE_MS = 2000;
-    const RECONNECT_MAX_MS = 30000;
-    const STALL_TIMEOUT_MS = 12000;
-
-    let userStopped = true;
-    let reconnectTimer = null;
-    let stallTimer = null;
-    let reconnectAttempt = 0;
-    let isReconnecting = false;
-
-    function clearReconnectTimer() {
-        if (reconnectTimer !== null) {
-            clearTimeout(reconnectTimer);
-            reconnectTimer = null;
-        }
-    }
-
-    function clearStallTimer() {
-        if (stallTimer !== null) {
-            clearTimeout(stallTimer);
-            stallTimer = null;
-        }
-    }
-
-    function setPlayerUI(state, pillText, pressed) {
-        if (playerWrap) playerWrap.dataset.state = state;
-        if (livePill && pillText) livePill.textContent = pillText;
-        if (playIcon) playIcon.innerHTML = pressed ? '&#10074;&#10074;' : '&#9654;';
-        if (playLabel) playLabel.textContent = pressed ? 'Pause' : 'Listen Live';
-        if (playBtn) playBtn.setAttribute('aria-pressed', pressed ? 'true' : 'false');
-    }
-
-    function scheduleReconnect(reason) {
-        if (userStopped || !audio) return;
-        clearReconnectTimer();
-        clearStallTimer();
-
-        isReconnecting = true;
-        const backoff = Math.min(RECONNECT_MAX_MS, RECONNECT_BASE_MS * Math.pow(2, reconnectAttempt));
-        const jitter = Math.floor(Math.random() * 500);
-        const delay = backoff + jitter;
-        reconnectAttempt += 1;
-
-        setPlayerUI('loading', `Reconnecting (${reconnectAttempt})`, true);
-        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
-
-        reconnectTimer = setTimeout(async () => {
-            if (userStopped) return;
-            try {
-                audio.load();
-                await audio.play();
-                syncMediaSession(latestArtist, latestTitle, latestArtUrl);
-            } catch (err) {
-                console.warn(`Stream reconnect failed (${reason}):`, err);
-                if (!userStopped) {
-                    scheduleReconnect('retry-failed');
-                }
-            }
-        }, delay);
-    }
     // --- SLEEP TIMER ---
     const sleepSelect = document.getElementById('acc-sleep-timer');
     let sleepTimeout = null;
@@ -693,6 +626,76 @@ function syncMediaSession(artist, title, artworkUrl) {
         });
     }
 
+    // --- CUSTOM AUDIO PLAYER, AUTO-RECONNECT & MEDIA SESSION ACTIONS ---
+    const audio = document.getElementById('acc-audio');
+    const playBtn = document.getElementById('acc-play-btn');
+    const playIcon = document.getElementById('acc-play-icon');
+    const playLabel = playBtn ? playBtn.querySelector('.acc-play-label') : null;
+    const livePill = document.getElementById('acc-live-pill');
+    const volumeInput = document.getElementById('acc-volume');
+    const playerWrap = playBtn ? playBtn.closest('.acc-custom-player') : null;
+
+    const RECONNECT_BASE_MS = 2000;
+    const RECONNECT_MAX_MS = 30000;
+    const STALL_TIMEOUT_MS = 12000;
+
+    let userStopped = true;
+    let reconnectTimer = null;
+    let stallTimer = null;
+    let reconnectAttempt = 0;
+    let isReconnecting = false;
+
+    function clearReconnectTimer() {
+        if (reconnectTimer !== null) {
+            clearTimeout(reconnectTimer);
+            reconnectTimer = null;
+        }
+    }
+
+    function clearStallTimer() {
+        if (stallTimer !== null) {
+            clearTimeout(stallTimer);
+            stallTimer = null;
+        }
+    }
+
+    function setPlayerUI(state, pillText, pressed) {
+        if (playerWrap) playerWrap.dataset.state = state;
+        if (livePill && pillText) livePill.textContent = pillText;
+        if (playIcon) playIcon.innerHTML = pressed ? '&#10074;&#10074;' : '&#9654;';
+        if (playLabel) playLabel.textContent = pressed ? 'Pause' : 'Listen';
+        if (playBtn) playBtn.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+    }
+
+    function scheduleReconnect(reason) {
+        if (userStopped || !audio) return;
+        clearReconnectTimer();
+        clearStallTimer();
+
+        isReconnecting = true;
+        const backoff = Math.min(RECONNECT_MAX_MS, RECONNECT_BASE_MS * Math.pow(2, reconnectAttempt));
+        const jitter = Math.floor(Math.random() * 500);
+        const delay = backoff + jitter;
+        reconnectAttempt += 1;
+
+        setPlayerUI('loading', `Reconnecting (${reconnectAttempt})`, true);
+        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+
+        reconnectTimer = setTimeout(async () => {
+            if (userStopped) return;
+            try {
+                audio.load();
+                await audio.play();
+                syncMediaSession(latestArtist, latestTitle, latestArtUrl);
+            } catch (err) {
+                console.warn(`Stream reconnect failed (${reason}):`, err);
+                if (!userStopped) {
+                    scheduleReconnect('retry-failed');
+                }
+            }
+        }, delay);
+    }
+
     function armStallWatchdog() {
         if (userStopped || stallTimer !== null) return;
         stallTimer = setTimeout(() => {
@@ -729,6 +732,7 @@ function syncMediaSession(artist, title, artworkUrl) {
     function stopStream(markStopped = true) {
         if (markStopped) {
             userStopped = true;
+            clearSleepTimer(true);
         }
         isReconnecting = false;
         clearReconnectTimer();
@@ -775,10 +779,8 @@ function syncMediaSession(artist, title, artworkUrl) {
 
         audio.addEventListener('pause', () => {
             clearStallTimer();
-            // Ignore transient pauses caused by audio.load() during a reconnect attempt
             if (isReconnecting || reconnectTimer !== null) return;
             if (!userStopped) {
-                // OS/browser interrupted playback while we wanted it live
                 scheduleReconnect('pause-interrupt');
                 return;
             }
@@ -946,12 +948,20 @@ function syncMediaSession(artist, title, artworkUrl) {
     async function openHistoryModal() {
         const modal = document.getElementById('history-modal');
         const container = document.getElementById('modal-history-list');
+        const closeBtn = document.getElementById('modal-close-btn');
+
+        lastModalTrigger = document.activeElement;
+        modal.hidden = false;
         modal.style.display = 'flex';
         container.innerHTML = '<p style="color: var(--text-muted); text-align: center;">Loading history...</p>';
+        if (closeBtn) closeBtn.focus();
 
         try {
             const response = await fetch('nowplaying.php?t=' + Date.now());
-            if (!response.ok) return;
+            if (!response.ok) {
+                container.innerHTML = '<p style="color: var(--text-muted); text-align: center;">Unable to load history right now.</p>';
+                return;
+            }
 
             const data = await response.json();
             const history = Array.isArray(data.history) ? data.history : [];
@@ -984,25 +994,32 @@ function syncMediaSession(artist, title, artworkUrl) {
             container.appendChild(ul);
         } catch (err) {
             console.error('Failed to load modal history:', err);
+            container.innerHTML = '<p style="color: var(--text-muted); text-align: center;">Unable to load history right now.</p>';
         }
     }
 
     function closeHistoryModal() {
-        document.getElementById('history-modal').style.display = 'none';
-    }
-
-    window.onclick = function(event) {
         const modal = document.getElementById('history-modal');
-        if (event.target === modal) {
-            modal.style.display = 'none';
+        modal.style.display = 'none';
+        modal.hidden = true;
+        if (lastModalTrigger && typeof lastModalTrigger.focus === 'function') {
+            lastModalTrigger.focus();
+            lastModalTrigger = null;
         }
     }
+
+    window.addEventListener('click', function(event) {
+        const modal = document.getElementById('history-modal');
+        if (event.target === modal) {
+            closeHistoryModal();
+        }
+    });
 
     document.addEventListener('keydown', function(event) {
         if (event.key === 'Escape') {
             const modal = document.getElementById('history-modal');
-            if (modal && modal.style.display === 'flex') {
-                modal.style.display = 'none';
+            if (modal && !modal.hidden) {
+                closeHistoryModal();
             }
         }
     });
