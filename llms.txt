@@ -1,11 +1,11 @@
 # America's Country Classics
 
-> America's Country Classics is an online nternet radio station broadcasting 24/7 classic country hits from the 1990s and 2000s.
+> America's Country Classics is an online internet radio station broadcasting 24/7 classic country hits from the 1990s and 2000s.
 
 ## Station Details
 - **Name:** America's Country Classics
 - **Website:** https://americascountryclassics.com
-- **Parent Brand:** America's Country
+- **Parent Brand:** SuiteSounds Entertainment, LLC
 - **Genres:** Classic Country, 90s Country, 2000s Country
 - **Broadcast Format:** 24/7 Live Internet Radio Stream
 - **Target Era:** 1990–2009
